@@ -11,7 +11,8 @@ export const ROUTES_CONFIG = {
   CONTACTS: {
     LIST: '/contacts',
     CREATE: '/contacts/add',
-    EDIT: (id: string) => `/contacts/edit/${id}`
+    EDIT: (id: string) => `/contacts/edit/${id}`,
+    FAVORITES: '/contacts/favorites'
   },
   USERS: {
     LIST: '/users',

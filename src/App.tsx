@@ -11,6 +11,7 @@ import { LoginPage } from './pages/Login.page';
 import { ContactsPage } from './pages/Contacts.page';
 import { AddContactPage } from './pages/AddContact.page';
 import { EditContactPage } from './pages/EditContact.page';
+import { FavoritesPage } from './pages/Favorites.page';
 import { UsersPage } from './pages/Users.page';
 import { Error403Page } from './pages/Error-403.page';
 import { Error404Page } from './pages/Error-404.page';
@@ -28,6 +29,7 @@ export function App() {
               <Route path={ROUTES_CONFIG.CONTACTS.LIST} element={<ContactsPage />} />
               <Route path={ROUTES_CONFIG.CONTACTS.CREATE} element={<AddContactPage />} />
               <Route path={ROUTES_CONFIG.CONTACTS.EDIT(':id')} element={<EditContactPage />} />
+              <Route path={ROUTES_CONFIG.CONTACTS.FAVORITES} element={<FavoritesPage />} />
             </Route>
             <Route element={<ProtectedRoute roles={['admin']} />}>
               <Route path={ROUTES_CONFIG.USERS.LIST} element={<UsersPage />} />

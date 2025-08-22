@@ -139,6 +139,14 @@ export const ContactsList = () => {
           Add Contact
         </Button>
         
+        <Button 
+          variant="outlined" 
+          onClick={() => navigate(ROUTES_CONFIG.CONTACTS.FAVORITES)}
+          startIcon={<Star sx={{ color: '#FFD700' }} />}
+        >
+          Favoris ({favorites.size})
+        </Button>
+        
         <Box sx={{ display: 'flex', gap: 1, flexGrow: 1, maxWidth: 400 }}>
           <TextField
             fullWidth
