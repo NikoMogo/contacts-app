@@ -16,9 +16,9 @@ type FetchResponse<T> = {
 
 type Props = {
   url: string;
-  queryParams?: Record<string, string>;
   limit: number;
   page: number;
+  queryParams?: Record<string, string>;
 };
 
 export function useFetch<T>(props: Props) {
@@ -33,7 +33,15 @@ export function useFetch<T>(props: Props) {
   const [error, setError] = useState<string | null>(null);
   
   useEffect(() => {
-    fetch(`${API_URL}${url}?page=${page}&limit=${limit}&${new URLSearchParams(queryParams).toString()}`, {
+    let urlWithParams = `${API_URL}${url}?page=${page}&limit=${limit}`;
+    
+    
+    if (queryParams && Object.keys(queryParams).length > 0) {
+      const searchParams = new URLSearchParams(queryParams);
+      urlWithParams += `&${searchParams.toString()}`;
+    }
+
+    fetch(urlWithParams, {
       method: 'GET',
       headers: { 
         'Content-Type': 'application/json',
@@ -41,15 +49,22 @@ export function useFetch<T>(props: Props) {
       }
     })
     .then(async res => {
-      if (!res.ok) throw new Error('Server error');
+      if (!res.ok) {
+        const errorText = await res.text();
+        throw new Error(`HTTP ${res.status}: ${errorText || 'Server error'}`);
+      }
       return res.json();
     })
     .then((res: FetchResponse<T>) => {
       setData(res.data);
       setTotalPages(res.metadata.totalPages);
       setCurrentPage(res.metadata.currentPage);
+      setError(null); 
     })
-    .catch(err => setError(err.message))
+    .catch(err => {
+      console.error('Fetch error:', err);
+      setError(err.message);
+    })
     .finally(() => setLoading(false));
   }, [url, page, limit, queryParams, token]);
 
