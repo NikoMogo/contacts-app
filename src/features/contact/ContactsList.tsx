@@ -16,8 +16,9 @@ import {
   Dialog,
   TextField,
   Box,
+  IconButton,
 } from "@mui/material";
-import { Phone, Email, Search } from '@mui/icons-material';
+import { Phone, Email, Search, StarBorder } from '@mui/icons-material';
 import { useState } from 'react';
 import { useNavigate } from "react-router-dom";
 
@@ -87,6 +88,10 @@ export const ContactsList = () => {
     
     setIsSearchDisabled(true);
     setTimeout(() => setIsSearchDisabled(false), 2000);
+  };
+
+  const handleToggleFavorite = (contactId: string) => {
+    console.log('Toggle favori pour le contact:', contactId);
   };
 
   const handleDelete = async () => {
@@ -167,11 +172,32 @@ export const ContactsList = () => {
                 onMouseLeave={() => setBackdropOpen('')}
               >
                 <CardContent>
-                  <img
-                    crossOrigin='anonymous'
-                    src={`${contact.avatar ? `${BASE_URL}/${contact.avatar}` : `https://robohash.org/${contact.email}`}`}
-                    alt={contact.name}
-                    style={{ width: '100%', borderRadius: '4px' }} />
+                  <Box sx={{ position: 'relative' }}>
+                    <img
+                      crossOrigin='anonymous'
+                      src={`${contact.avatar ? `${BASE_URL}/${contact.avatar}` : `https://robohash.org/${contact.email}`}`}
+                      alt={contact.name}
+                      style={{ width: '100%', borderRadius: '4px' }} />
+                    
+                    <IconButton
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleToggleFavorite(contact._id);
+                      }}
+                      sx={{
+                        position: 'absolute',
+                        top: 8,
+                        right: 8,
+                        zIndex: 10,
+                        backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                        '&:hover': {
+                          backgroundColor: 'rgba(255, 255, 255, 1)',
+                        }
+                      }}
+                    >
+                      <StarBorder />
+                    </IconButton>
+                  </Box>
                   
                   <Typography variant="h6">{contact.name}</Typography>
 
