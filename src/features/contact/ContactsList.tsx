@@ -18,8 +18,8 @@ import {
   Box,
   IconButton,
 } from "@mui/material";
-import { Phone, Email, Search, StarBorder } from '@mui/icons-material';
-import { useState } from 'react';
+import { Phone, Email, Search, Star, StarBorder } from '@mui/icons-material';
+import { useState, useEffect } from 'react';
 import { useNavigate } from "react-router-dom";
 
 import { API_CONFIG } from "../../api/api.config";
@@ -27,6 +27,7 @@ import { ROUTES_CONFIG } from "../../routes/routes.config";
 
 import { useFetch } from "../../ui/hooks/UseFetch.hook";
 import { fetchService } from "../../services/fetch.service";
+import { favoritesService } from "../../services/favorites.service";
 import { Contact, CONTACT_LIST } from "./Contact.model";
 import { useAuth } from "../auth/Auth.context";
 import { Loading } from "../../ui/components/Loading";
@@ -50,6 +51,7 @@ export const ContactsList = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [lastSearchTime, setLastSearchTime] = useState(0);
   const [isSearchDisabled, setIsSearchDisabled] = useState(false);
+  const [favorites, setFavorites] = useState<Set<string>>(new Set());
 
   const navigate = useNavigate();
   const { token } = useAuth();
@@ -62,6 +64,15 @@ export const ContactsList = () => {
     limit: 10,
     queryParams 
   });
+
+  useEffect(() => {
+    const loadFavorites = () => {
+      const favoriteIds = favoritesService.getFavorites().map(fav => fav.id);
+      setFavorites(new Set(favoriteIds));
+    };
+    
+    loadFavorites();
+  }, []);
 
   const handlePageChange = (event: React.ChangeEvent<unknown>, value: number) => {
     event.preventDefault();
@@ -90,8 +101,25 @@ export const ContactsList = () => {
     setTimeout(() => setIsSearchDisabled(false), 2000);
   };
 
-  const handleToggleFavorite = (contactId: string) => {
-    console.log('Toggle favori pour le contact:', contactId);
+  const handleToggleFavorite = (contact: Contact) => {
+    const isFavorite = favoritesService.toggleFavorite({
+      id: contact._id,
+      name: contact.name,
+      email: contact.email,
+      phone: contact.phone,
+      avatar: contact.avatar,
+      list: contact.list
+    });
+    
+    if (isFavorite) {
+      setFavorites(prev => new Set([...prev, contact._id]));
+    } else {
+      setFavorites(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(contact._id);
+        return newSet;
+      });
+    }
   };
 
   const handleDelete = async () => {
@@ -182,7 +210,7 @@ export const ContactsList = () => {
                     <IconButton
                       onClick={(e) => {
                         e.stopPropagation();
-                        handleToggleFavorite(contact._id);
+                        handleToggleFavorite(contact);
                       }}
                       sx={{
                         position: 'absolute',
@@ -195,7 +223,7 @@ export const ContactsList = () => {
                         }
                       }}
                     >
-                      <StarBorder />
+                      {favorites.has(contact._id) ? <Star sx={{ color: '#FFD700' }} /> : <StarBorder />}
                     </IconButton>
                   </Box>
                   
